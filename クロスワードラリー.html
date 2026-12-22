@@ -1,0 +1,913 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>たかっき・はたっきと巡る 春キャラタウン</title>
+<style>
+  :root{
+    --bg1:#1d1640; --bg2:#3a1f6b; --taka:#ff7f8a; --hata:#3f8ef0; --yellow:#ffd23f;
+    --magic:#a77bff; --gold:#f5c542; --ink:#2a2140;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;color:#fff;font-family:"M PLUS Rounded 1c",system-ui,-apple-system,sans-serif;line-height:1.9;
+    background:radial-gradient(circle at 20% 10%,#4b2c8a 0,transparent 40%),radial-gradient(circle at 80% 90%,#7a2f6b 0,transparent 40%),linear-gradient(var(--bg1),var(--bg2));
+    background-attachment:fixed;overflow-x:hidden;}
+  rt{font-size:.55em;font-weight:700;}
+  .petal{position:fixed;top:-20px;z-index:0;pointer-events:none;width:14px;height:10px;border-radius:70% 0 70% 0;background:#ffc4d6;opacity:.8;animation:fall linear infinite;}
+  @keyframes fall{to{transform:translate(80px,110vh) rotate(540deg);}}
+  header,main,footer{position:relative;z-index:1;}
+  header{text-align:center;padding:20px 12px 6px;}
+  .logo{margin:0;font-size:clamp(22px,6vw,32px);font-weight:900;letter-spacing:.05em;line-height:1.5;color:var(--yellow);text-shadow:0 3px 0 #c2410c,0 6px 12px #0008;}
+  .logo small{display:block;font-size:.55em;color:#fff;text-shadow:0 2px 0 var(--taka);}
+  main{max-width:640px;margin:auto;padding:12px 14px 30px;}
+  h2{margin:0 0 10px;font-size:20px;}
+  p{margin:8px 0;}
+  button,input{font:inherit;}
+  button{border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer;color:var(--ink);line-height:1.8;
+    background:linear-gradient(#ffe270,var(--yellow));box-shadow:0 4px 0 #c99a10;transition:transform .1s;}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a10;}
+  button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+  .btn-magic{color:#fff;background:linear-gradient(#b48cff,#7c4dff);box-shadow:0 4px 0 #4b2aa8;}
+  .btn-ghost{color:#fff;background:#ffffff1f;box-shadow:none;border:1px solid #ffffff55;}
+  .text-button{background:none;box-shadow:none;color:#ffe9a8;text-decoration:underline;padding:6px;}
+  input{width:100%;padding:10px;border:3px solid var(--magic);border-radius:12px;background:#fff;color:var(--ink);}
+  label{display:block;margin-top:10px;font-weight:800;}
+  .panel{background:linear-gradient(#352a6eee,#251c52ee);border:3px solid #8f74ff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 0 0 3px #1d1640,0 0 20px #8f74ff66;}
+  .panel.tutorial{border-color:var(--gold);box-shadow:0 0 0 3px #1d1640,0 0 20px #f5c54288;}
+  .panel.test{border-color:#ff8a8a;}
+  .hidden{display:none !important;}
+  .small{font-size:13px;color:#d9cffc;}
+  .message{min-height:1.4em;color:#ffb3b3;font-weight:800;}
+  .full{width:100%;margin-top:10px;}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .img-warning{color:#ff8a8a;font-size:13px;font-weight:800;white-space:pre-line;}
+  .lock-box{margin-top:12px;padding:14px;border-radius:14px;background:#00000040;border:2px dashed var(--gold);}
+  .answer-box{display:inline-block;margin:6px 0;padding:6px 18px;border-radius:12px;background:#fff;color:var(--ink);font-size:24px;font-weight:900;letter-spacing:.1em;}
+
+  /* キャラ画像(透過PNG) */
+  .stage-bg{background:radial-gradient(circle,#fffbe8 0,#ffe7f0 70%);}
+  .pic{width:100%;height:100%;object-fit:contain;filter:none;transition:filter 1.2s ease;}
+  .sil .pic{filter:brightness(0);}
+  .emoji{transition:filter 1.2s;}
+  .sil .emoji{filter:brightness(0);}
+
+  .guides{display:flex;justify-content:center;gap:16px;}
+  .guide-card{flex:1;max-width:170px;text-align:center;border-radius:16px;padding:8px;}
+  .guide-card.taka{border:3px solid var(--taka);} .guide-card.hata{border:3px solid var(--hata);}
+  .guide-card .face{width:120px;height:120px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:60px;overflow:hidden;animation:bob 2.4s ease-in-out infinite;}
+  .guide-card.hata .face{animation-delay:-1.2s;}
+  @keyframes bob{50%{transform:translateY(-6px);}}
+  .status-bar{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .chip{padding:4px 12px;border-radius:20px;background:#00000055;border:2px solid var(--gold);font-weight:800;font-size:14px;}
+
+  .stages{display:grid;gap:12px;}
+  .stage{display:flex;align-items:center;gap:12px;text-align:left;color:#fff;padding:12px;border-radius:16px;box-shadow:0 4px 0 #0006;}
+  .stage.taka{background:linear-gradient(90deg,#ff7f8a,#ff9f7a);}
+  .stage.hata{background:linear-gradient(90deg,#3f8ef0,#5bb6f5);}
+  .stage.locked{filter:saturate(.45) brightness(.85);}
+  .stage .no{flex-shrink:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);font-size:20px;font-weight:900;}
+  .stage .info{flex:1;font-weight:400;}
+  .stage .info strong{font-size:17px;}
+  .stage .stars{flex-shrink:0;font-size:20px;letter-spacing:-2px;}
+  .tag{display:inline-block;font-size:11px;padding:0 8px;border-radius:10px;background:#0004;margin-left:4px;}
+
+  /* 会話シーン */
+  .scene-wrap{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;background:#120d2a;}
+  .scene{position:relative;width:100%;max-width:640px;height:100vh;height:100dvh;overflow:hidden;}
+  .scene::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#ffffff 2px,transparent 3px);background-size:30px 30px;opacity:.7;}
+  .scene.photo::before{display:none;}
+  .scene-top{position:absolute;z-index:6;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+  .scene-title{padding:2px 12px;border-radius:20px;background:var(--ink);font-size:12px;font-weight:800;border:2px solid var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .top-btns{display:flex;gap:6px;flex-shrink:0;}
+  .mini{padding:3px 10px;font-size:12px;border-radius:10px;box-shadow:0 2px 0 #c99a10;}
+  .mini.dark{color:#fff;background:#2a2140cc;box-shadow:none;border:1px solid #fff8;}
+
+  /* 立ち絵(透けずに、話していないキャラは少し暗く小さく) */
+  .cast{position:absolute;left:0;right:0;top:50px;bottom:150px;}
+  .actor{position:absolute;bottom:0;width:58%;height:100%;transform:translateX(-50%) scale(.84);transform-origin:50% 100%;filter:brightness(.7);z-index:1;transition:transform .3s,filter .3s,left .4s;}
+  .actor.active{transform:translateX(-50%) scale(1);filter:none;z-index:2;}
+  .figure{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;}
+  .actor .pic{object-position:50% 100%;}
+  .figure .emoji{font-size:min(34vw,190px);line-height:1;display:block;}
+  .figure.hop .pic,.figure.hop .emoji{animation:hop .45s;}
+  @keyframes hop{40%{transform:translateY(-16px);}}
+  .actor.enter .figure{animation:enter .6s ease-out;}
+  @keyframes enter{from{transform:translateY(60px);opacity:0;}}
+
+  .signboard{position:absolute;z-index:3;left:50%;top:18%;transform:translateX(-50%) rotate(-2deg);min-width:220px;padding:12px 20px;text-align:center;
+    background:linear-gradient(#c98b4f,#a86a35);border:5px solid #6b3f1c;border-radius:12px;color:#fff8e6;font-weight:900;font-size:22px;box-shadow:0 8px 0 #4a2a10;}
+  .signboard small{display:block;font-size:12px;color:#ffe9b8;}
+
+  .magic-circle{position:absolute;z-index:4;left:50%;top:38%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;border:5px dashed var(--gold);box-shadow:0 0 30px var(--gold),inset 0 0 30px var(--magic);opacity:0;pointer-events:none;}
+  .magic-circle.go{animation:circle 1.4s ease-out;}
+  @keyframes circle{0%{opacity:0;transform:scale(.2) rotate(0);}30%{opacity:1;}100%{opacity:0;transform:scale(1.3) rotate(360deg);}}
+  .banner{position:absolute;z-index:4;left:0;right:0;top:26%;text-align:center;font-size:56px;font-weight:900;line-height:1.4;color:var(--yellow);text-shadow:0 4px 0 #c2410c,0 0 20px #fff;opacity:0;pointer-events:none;}
+  .banner.go{animation:banner 1.6s ease-out;}
+  @keyframes banner{0%{opacity:0;transform:scale(2);}20%{opacity:1;transform:scale(1);}75%{opacity:1;}100%{opacity:0;transform:translateY(-30px);}}
+
+  .dialogue{position:absolute;z-index:5;left:10px;right:10px;bottom:12px;height:222px;padding:24px 16px 12px;border-radius:16px;background:#1d1640f2;border:4px solid #fff;box-shadow:0 0 0 3px var(--ink),0 6px 20px #0006;cursor:pointer;}
+  .dialogue.taka{border-color:var(--taka);} .dialogue.hata{border-color:var(--hata);}
+  .speaker{position:absolute;top:-20px;left:14px;padding:1px 18px;border-radius:10px;font-weight:900;background:var(--gold);color:var(--ink);border:3px solid #fff;}
+  .speaker.taka{background:var(--taka);color:#fff;} .speaker.hata{background:var(--hata);color:#fff;} .speaker.mystery{background:#555;color:#fff;}
+  .talk-view{height:100%;display:flex;flex-direction:column;}
+  .text{flex:1;margin:0;white-space:pre-line;font-size:16px;line-height:2.1;overflow:auto;}
+  .local{display:none;margin-top:4px;padding:3px 10px;border-radius:10px;background:#ffffff1f;border-left:4px solid var(--gold);font-size:12px;}
+  .local.show{display:block;}
+  .next-mark{position:absolute;right:14px;bottom:4px;color:var(--yellow);font-weight:900;font-size:13px;animation:blink 1s infinite;}
+  @keyframes blink{50%{opacity:.2;}}
+  .call-view{height:100%;display:flex;flex-direction:column;gap:3px;cursor:default;overflow:auto;}
+  .call-view .label{color:var(--gold);font-size:12px;font-weight:900;}
+  .call-view .clue{margin:0;font-weight:800;font-size:14px;}
+  .row{display:flex;gap:6px;}
+  .row button{flex-shrink:0;padding:6px 14px;}
+  .call-view .btn-magic{padding:3px;font-size:13px;}
+  .call-view .message{margin:0;font-size:12px;}
+
+  .book{background:linear-gradient(#5a3a1c,#3d2611);border-radius:22px;padding:12px;box-shadow:0 0 0 4px var(--gold),0 0 30px #f5c54266;}
+  .book-inner{background:#fbf0d4;color:var(--ink);border-radius:14px;padding:16px;}
+  .book h2{text-align:center;color:#6b3fc9;}
+  .dex{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .dex-card{border-radius:14px;padding:10px;background:#fffaf0;border:2px solid #e3cf9b;}
+  .dex-card.met{border:3px solid var(--gold);box-shadow:0 0 12px #f5c542aa;}
+  .dex-card.guide{background:#eef5ff;}
+  .portrait{width:110px;height:110px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:56px;overflow:hidden;}
+  .dex-name{text-align:center;font-weight:900;}
+  .badge{display:block;text-align:center;font-size:11px;font-weight:800;color:#a0780f;}
+  .dex-card p{margin:2px 0;font-size:12px;}
+
+  .question{padding:16px;border-radius:14px;background:#fff;color:var(--ink);font-size:18px;font-weight:800;}
+  .word-row{display:flex;align-items:center;gap:8px;margin:8px 0;}
+  .word-label{width:76px;flex-shrink:0;font-size:12px;font-weight:800;}
+  .cells{display:flex;gap:4px;}
+  .cell{display:grid;place-items:center;width:42px;height:42px;border-radius:8px;background:#fff;color:var(--ink);font-size:20px;font-weight:900;box-shadow:inset 0 -3px 0 #0002;}
+  .cell.key{background:var(--yellow);}
+  .big-icon{font-size:60px;text-align:center;}
+  .clear-title{text-align:center;font-size:40px;font-weight:900;color:var(--yellow);text-shadow:0 4px 0 #c2410c;animation:banner-in .6s;}
+  @keyframes banner-in{from{transform:scale(2);opacity:0;}}
+  footer{text-align:center;padding:16px;font-size:12px;color:#bfb2f0;}
+  @media (max-width:380px){.text{font-size:15px;}.cell{width:34px;height:34px;font-size:16px;}.clear-title{font-size:32px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="logo"><small>たかっき・はたっきと<ruby>巡<rt>めぐ</rt></ruby>る</small><ruby>春<rt>はる</rt></ruby>キャラタウン</h1>
+</header>
+
+<main>
+  <section id="topScreen">
+    <div id="testPanel" class="panel test hidden">
+      <h2>🧪 テストモード(本番では消えます)</h2>
+      <ul id="testList"></ul>
+      <p id="testFinal" class="small"></p>
+    </div>
+
+    <div class="panel tutorial">
+      <h2 data-rb>🎓 はじめての{人|ひと}へ</h2>
+      <p id="tutorialText"></p>
+      <button id="tutorialBtn" class="full"></button>
+    </div>
+    <div class="panel">
+      <div class="guides">
+        <div class="guide-card taka"><div class="face stage-bg" id="takaFace"></div><strong>たかっき</strong><div class="small" data-rb>やさしくておっとり</div></div>
+        <div class="guide-card hata"><div class="face stage-bg" id="hataFace"></div><strong>はたっき</strong><div class="small" data-rb>{元気|げんき}ないたずらずき</div></div>
+      </div>
+      <div class="status-bar">
+        <span class="chip" id="chipArea"></span>
+        <span class="chip" id="chipBoard"></span>
+        <span class="chip" id="chipDex"></span>
+      </div>
+      <div class="menu">
+        <button class="btn-magic" id="openDexBtn">📖 まほうのずかん</button>
+        <button id="openBoardBtn">🧩 クロスワード</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>🗺️ STAGE SELECT</h2>
+      <p class="small" data-rb>🔒のエリアは、その{場所|ばしょ}にある{合言葉|あいことば}を{入力|にゅうりょく}すると{開|ひら}くよ。</p>
+      <div id="stageList" class="stages"></div>
+    </div>
+    <button id="resetBtn" class="text-button" data-rb>{進|すす}みぐあいをリセット</button>
+    <p id="storageWarning" class="small" role="status"></p>
+    <p id="imgWarning" class="img-warning" role="status"></p>
+  </section>
+
+  <section id="areaScreen" class="hidden">
+    <div class="panel">
+      <button class="text-button back-top" data-rb>← ステージせんたくへ</button>
+      <h2 id="areaTitle"></h2>
+      <p id="areaGuide" class="small"></p>
+      <p><strong data-rb>このエリアの{立|た}ちよりスポット</strong></p>
+      <ul id="areaSpots"></ul>
+      <p id="areaInfo"></p>
+
+      <div id="lockBox" class="lock-box">
+        <strong data-rb>🔒 このエリアにはカギがかかっているよ</strong>
+        <p id="lockHint" class="small"></p>
+        <form id="passForm">
+          <label for="passInput" data-rb>📍 {合言葉|あいことば}</label>
+          <div class="row">
+            <input id="passInput" autocomplete="off" placeholder="ひらがなで入力" required>
+            <button type="submit" data-rb>{入力|にゅうりょく}</button>
+          </div>
+        </form>
+        <p id="passMessage" class="message" role="status"></p>
+      </div>
+
+      <button id="startBtn" class="full" data-rb>▶ たんけんスタート！</button>
+      <p class="small">※セリフ・口調は試作用の仮案です。各キャラの管理者に確認してから確定します。</p>
+    </div>
+  </section>
+
+  <section id="sceneScreen" class="scene-wrap hidden">
+    <div id="scene" class="scene">
+      <div class="scene-top">
+        <span id="sceneTitle" class="scene-title"></span>
+        <div class="top-btns">
+          <button id="sceneDexTop" class="mini">📖 ずかん</button>
+          <button id="skipBtn" class="mini dark">スキップ</button>
+          <button id="exitBtn" class="mini dark" aria-label="ステージ選択へ戻る">✕</button>
+        </div>
+      </div>
+      <div id="cast" class="cast"></div>
+      <div id="sign" class="signboard hidden"></div>
+      <div id="magicCircle" class="magic-circle"></div>
+      <div id="banner" class="banner">GET!</div>
+
+      <div id="dialogue" class="dialogue">
+        <div id="speaker" class="speaker"></div>
+        <div id="talkView" class="talk-view">
+          <p id="text" class="text" aria-live="polite"></p>
+          <div id="local" class="local"></div>
+          <div id="nextMark" class="next-mark">▼</div>
+        </div>
+        <div id="callView" class="call-view hidden">
+          <div id="callLabel" class="label"></div>
+          <p id="callClue" class="clue"></p>
+          <form id="callForm" class="row">
+            <input id="callInput" autocomplete="off" placeholder="キャラの名前を入力" aria-label="答え" required>
+            <button type="submit">✨ けってい</button>
+          </form>
+          <button id="sceneDexBtn" type="button" class="btn-magic">📖 まほうのずかんでさがす</button>
+          <p id="callMessage" class="message" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quizScreen" class="hidden">
+    <div class="panel">
+      <button class="text-button back-top" data-rb>← ステージせんたくへ</button>
+      <h2 id="quizTitle"></h2>
+      <p id="quizNote" class="small"></p>
+      <p id="question" class="question"></p>
+      <form id="quizForm">
+        <label for="quizInput" data-rb>{答|こた}えをひらがなで{入力|にゅうりょく}</label>
+        <input id="quizInput" autocomplete="off" required>
+        <button type="submit" class="full" data-rb>{答|こた}えあわせ！</button>
+      </form>
+      <p id="quizMessage" class="message" role="status"></p>
+    </div>
+  </section>
+
+  <section id="successScreen" class="hidden">
+    <div class="panel" style="text-align:center;">
+      <div id="clearTitle" class="clear-title">STAGE CLEAR!</div>
+      <div class="big-icon">⭐⭐⭐</div>
+      <p id="successText"></p>
+      <button id="successBoardBtn" class="full" data-rb>🧩 クロスワードを{見|み}る</button>
+      <button class="btn-ghost full back-top" data-rb>ステージせんたくへ</button>
+    </div>
+  </section>
+
+  <section id="dexScreen" class="hidden">
+    <div class="book"><div class="book-inner">
+      <button id="dexBackBtn" class="text-button" style="color:#6b3fc9;" data-rb>← {戻|もど}る</button>
+      <h2>📖 まほうのずかん</h2>
+      <p id="dexCount" style="text-align:center;font-weight:900;"></p>
+      <p style="font-size:13px;" data-rb>{出会|であ}う{前|まえ}は、すがたがかげ(シルエット)になっているよ。{書|か}いてあることをヒントに、かくれているキャラをさがそう！</p>
+      <div id="dex" class="dex"></div>
+      <p style="font-size:12px;">※画像の使用は各権利者に確認してください。「(かり)」は試作用の設定です。</p>
+    </div></div>
+  </section>
+
+  <section id="boardScreen" class="hidden">
+    <div class="panel">
+      <button class="text-button back-top" data-rb>← {戻|もど}る</button>
+      <h2>🧩 クロスワード</h2>
+      <p class="small" data-rb>クイズの{答|こた}えが{入|はい}るよ。{黄色|きいろ}いマスを{上|うえ}から{読|よ}むと、さいごの{答|こた}えになるよ(かりのばんめん)。</p>
+      <div id="board"></div>
+      <form id="finalForm">
+        <label for="finalInput" data-rb>さいごの{答|こた}え</label>
+        <input id="finalInput" autocomplete="off" placeholder="ひらがなで入力" required>
+        <button type="submit" class="full" data-rb>{答|こた}えをたしかめる</button>
+      </form>
+      <p id="finalMessage" class="message" role="status"></p>
+    </div>
+  </section>
+
+  <section id="completeScreen" class="hidden">
+    <div class="panel" style="text-align:center;">
+      <div class="clear-title">GAME CLEAR!</div>
+      <div class="big-icon">🌸🏆🌸</div>
+      <h2 data-rb>「はなのたび」{完成|かんせい}！</h2>
+      <p data-rb>たかっき「いっしょに{回|まわ}ってくれて、ありがとうねぇ」</p>
+      <p data-rb>はたっき「ずかん、まだ{全部|ぜんぶ}うまってないかもよ〜？」</p>
+      <p class="small" data-rb>おうぼフォームに、この「さいごの{答|こた}え」を{入力|にゅうりょく}してね</p>
+      <div id="finalAnswerShow" class="answer-box"></div>
+      <button id="applyBtn" class="full" data-rb>🎁 ちゅうせんおうぼフォームを{開|ひら}く</button>
+      <p id="applyMessage" class="small"></p>
+      <p class="small" data-rb>※おうぼは1{人|にん}1{回|かい}までです。</p>
+      <button class="btn-ghost full back-top" data-rb>ステージせんたくへ</button>
+    </div>
+  </section>
+</main>
+
+<footer>たかっき・はたっきと巡る春キャラタウン / PROTOTYPE</footer>
+
+<script>
+/* ===== 設定(ここを書き換える) ===== */
+const IMG = "";          // 画像の場所(index.html と同じフォルダなら空のまま)
+const FORM_URL = "";     // 抽選応募フォームのURL
+const TEST_MODE = true;  // テスト中は true。本番では false にする
+
+/* ===== ルビ:{漢字|よみ} → <ruby> ===== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rb = s => esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>");
+const plain = s => String(s).replace(/\{([^|}]+)\|[^}]+\}/g, "$1");
+const TOK = /\{[^|}]+\|[^}]+\}|[\s\S]/g;
+const $ = id => document.getElementById(id);
+const setR = (id, s) => { $(id).innerHTML = rb(s||""); };
+
+const guides = {
+  taka:{ name:"たかっき", face:"🐻", cls:"taka", img:IMG+"takakki.png" },
+  hata:{ name:"はたっき", face:"🐶", cls:"hata", img:IMG+"hatakki.png" }
+};
+
+const chars = {
+  kiteke: { name:"きてけろくん", alias:["きてけろ"], face:"🧳", img:IMG+"kitekerokun.png",
+            home:"{山形県|やまがたけん}", like:"{山形|やまがた}のおもてなし(かり)", motif:"よこがおが{山形県|やまがたけん}の{形|かたち}。{山形県|やまがたけん}のおもてなし{課長|かちょう}" },
+  kanetan:{ name:"かねたん", alias:[], face:"🏯", img:IMG+"kanetan.png",
+            home:"{山形県|やまがたけん}{米沢市|よねざわし}", like:"{米沢|よねざわ}のれきし(かり)", motif:"{直江兼続|なおえかねつぐ}がモデル。かぶとの{前立|まえだ}ては「{愛|あい}」" },
+  mikkoro:{ name:"{原宿|はらじゅく}みっころ", alias:["はらじゅくみっころ","みっころ","みっころちゃん"], face:"🐝", img:"",
+            home:"{東京都|とうきょうと}{渋谷区|しぶやく}{原宿|はらじゅく}(コロンバン)", like:"{原宿|はらじゅく}はちみつのスイーツ", motif:"ミツバチの{女|おんな}の{子|こ}。ことばのさいごは「はにぃ」" },
+  usahi:  { name:"{桃色|ももいろ}ウサヒ", alias:["ももいろうさひ","うさひ"], face:"🐰", img:IMG+"usahi.png",
+            home:"{山形県|やまがたけん}{朝日町|あさひまち}", like:"りんご(かり)", motif:"いつも{同|おな}じ{顔|かお}の、ピンクのウサギ" },
+  musubi: { name:"むすび{丸|まる}", alias:["むすびまる"], face:"🍙", img:"",
+            home:"{宮城県|みやぎけん}", like:"お{米|こめ}(かり)", motif:"おむすびの{顔|かお}に、{伊達政宗|だてまさむね}のようなかぶと" },
+  ukedon: { name:"うけどん", alias:[], face:"🐟", img:IMG+"ukedon.png",
+            home:"{福島県|ふくしまけん}{浪江町|なみえまち}", like:"{請戸|うけど}の{海|うみ}の{幸|さち}(かり)", motif:"さけのぼうし・イクラ・お{米|こめ}のどんぶりがモチーフ" },
+  arman:  { name:"あーまん", alias:[], face:"🐕", img:IMG+"arman.png",
+            home:"{秋田県|あきたけん}", like:"{秋田犬|あきたいぬ}(かり)", motif:"{秋田犬|あきたいぬ}がモデルのヒーロー" },
+  pocchon:{ name:"{源流|げんりゅう}ポッチョン", alias:["げんりゅうぽっちょん","ぽっちょん"], face:"💧", img:IMG+"genryupocchon.png",
+            home:"{宮城県|みやぎけん}{七ヶ宿町|しちかしゅくまち}", like:"きれいな{水|みず}(かり)", motif:"{鏡清水|かがみしみず}から{生|う}まれた{水|みず}のようせい" },
+  tacchi: { name:"タッチーくん", alias:["たっちー"], face:"🦦", img:IMG+"tacchikun.png",
+            home:"{横浜市|よこはまし}{栄区|さかえく}", like:"みんなの{笑顔|えがお}", motif:"いたち{川|がわ}のイタチ。しゅみはおさんぽ" },
+  cherin: { name:"チェリン", alias:[], face:"🍒", img:IMG+"cherin.png",
+            home:"{山形県|やまがたけん}{寒河江市|さがえし}", like:"さくらんぼ(かり)", motif:"さくらんぼのようせい。{頭|あたま}のさくらんぼは{佐藤錦|さとうにしき}と{紅秀峰|べにしゅうほう}" }
+};
+
+/* チュートリアル用(ずかんの「あんない役」にのる) */
+const tutorialChars = {
+  hataT:{ name:"はたっき", alias:[], face:"🐶", cls:"hata", img:IMG+"hatakki.png",
+          home:"{山形県|やまがたけん}{高畠町|たかはたまち}", like:"いたずら(かり)", motif:"{青|あお}い{体|からだ}で、{元気|げんき}ないたずらずき。たかっきのなかま" }
+};
+const getChar = id => chars[id] || tutorialChars[id];
+
+/* ===== チュートリアル ===== */
+const tutorial = {
+  id:"tutorial", name:"チュートリアル", sub:"{遊|あそ}び{方|かた}をおぼえよう", guide:"taka",
+  bg:`url("${IMG}sakura.png") center bottom/cover no-repeat, #fff0f5`,
+  cast:["hataT"],
+  question:"たかっきとはたっき、ピンク{色|いろ}なのはどっち？(ひらがな4{文字|もじ})", answer:"たかっき",
+  steps:[
+    {type:"talk",lines:[
+      ["guide","いらっしゃい。わたしは{高畠町|たかはたまち}のたかっきだよぉ。\nこれから、{春|はる}キャラタウンの{遊|あそ}び{方|かた}を{教|おし}えるねぇ。"],
+      ["guide","{町|まち}には5つのエリアがあって、それぞれに「{合言葉|あいことば}」がかくれているの。\nその{場所|ばしょ}で{合言葉|あいことば}を{見|み}つけて{入力|にゅうりょく}すると、お{話|はなし}が{始|はじ}まるよぉ。"]]},
+    {type:"sign", pass:"はじめまして",
+      signSmall:"れんしゅう{用|よう}の{合言葉|あいことば}", signText:"はじめまして",
+      voice:"ほら、あそこにれんしゅう{用|よう}のかんばんがあるよぉ。\nかんばんに{書|か}いてある{合言葉|あいことば}を{入力|にゅうりょく}してみてね。",
+      label:"📍 {合言葉|あいことば}を{入力|にゅうりょく}", clue:"かんばんに{書|か}いてある{合言葉|あいことば}を、ひらがなで{入力|にゅうりょく}しよう",
+      wrong:"かんばんの{文字|もじ}を、よーく{見|み}てみてねぇ。",
+      reply:"{到着|とうちゃく}〜！ {本番|ほんばん}でも、こうやって{合言葉|あいことば}でエリアが{開|ひら}くんだよぉ。\n{合言葉|あいことば}は、{立|た}ちよりスポットのかんばんにあるからね。"},
+    {type:"talk",lines:[
+      ["guide","エリアに{入|はい}ったら、かくれているなかまを{名前|なまえ}で{呼|よ}び{出|だ}すよ。\n{右上|みぎうえ}の「📖 ずかん」で、ヒントが{見|み}られるよぉ。"],
+      ["guide","……あれぇ？ だれかいるみたい。"]]},
+    {type:"call",who:"hataT",
+      voice:"(ものかげから、くすくす{笑|わら}う{声|こえ})\n「ぼくの{名前|なまえ}、わかるかな〜？」",
+      clue:"{青|あお}い{体|からだ}で、{元気|げんき}ないたずらずき。{高畠町|たかはたまち}のもう1ぴきのキャラクターはだれ？(ずかんにのっているよ)",
+      reply:"せいかーい！ はたっきだよ！\n{本番|ほんばん}でも、まほうのずかんを{見|み}ながら{名前|なまえ}を{当|あ}ててね！"},
+    {type:"talk",lines:[
+      ["hataT","ずかんには、{出会|であ}う{前|まえ}のキャラがかげ(シルエット)でのってるよ。\n{地元|じもと}や{特|とく}ちょうをヒントにさがしてね！"],
+      ["guide","なかまを{呼|よ}び{出|だ}したら、さいごはクイズ。\n{答|こた}えはクロスワードのマスに{入|はい}るよぉ。"],
+      ["hataT","じゃあ、れんしゅう{問題|もんだい}いっくよ〜！"]]}
+  ]
+};
+
+/* ===== 5エリア(pass=合言葉、passPlace=合言葉の場所のヒント。どちらも仮) ===== */
+const areas = [
+  { id:"shoten", name:"{商店街|しょうてんがい}エリア", sub:"{高畠|たかはた}{中心街|ちゅうしんがい}", guide:"hata",
+    pass:"えんむすび", passPlace:"{昭和縁結|しょうわえんむす}び{通|どお}りのかんばん(かり)",
+    bg:`url("${IMG}zyutaku.png") center bottom/cover no-repeat, #ffeef4`,
+    spots:["{昭和縁結|しょうわえんむす}び{通|どお}り","まほろば{通|どお}り","{庁舎通|ちょうしゃどお}り","{旧高畠駅|きゅうたかはたえき}"], cast:["kiteke","kanetan"],
+    question:"ごはんを{食|た}べるときに{使|つか}う、2{本|ほん}の{細|ほそ}いぼうはなあに？", answer:"はし", key:0,
+    steps:[
+      {type:"talk",lines:[["guide","じゃーん！ {商店街|しょうてんがい}エリアに{到着|とうちゃく}〜！\nあれ？ {通|とお}りのむこうから、ゴロゴロって{音|おと}がするよ！"]]},
+      {type:"call",who:"kiteke",
+        voice:"(ゴロゴロ……とスーツケースを{引|ひ}く{音|おと})\n「わたしの{名前|なまえ}を{当|あ}てたら、ごあんないしますよ〜」",
+        clue:"よこがおが{山形県|やまがたけん}の{形|かたち}。スーツケースを{持|も}った、{山形県|やまがたけん}のおもてなし{課長|かちょう}はだれ？",
+        reply:"よくここにいるってわかったね！\nこんないいところあったんだ〜！ {通|とお}りごとに、ようすがちがって{楽|たの}しいね。"},
+      {type:"talk",lines:[
+        ["kiteke","「きてけろ」は、{山形|やまがた}のことばで「{来|き}てください」っていういみなんだよ。","きてけろくん:{山形県|やまがたけん} / ほうげん「きてけろ」"],
+        ["guide","……しーっ！ いま、{建物|たてもの}のかげから{声|こえ}がしなかった？"]]},
+      {type:"call",who:"kanetan",
+        voice:"({建物|たてもの}のかげから{声|こえ}がする……)\n「わたしの{名前|なまえ}を{当|あ}てられたら、{出|で}てきてあげるよ〜」",
+        clue:"{直江兼続|なおえかねつぐ}がモデルで、かぶとの{前立|まえだ}ては「{愛|あい}」。{山形県|やまがたけん}{米沢市|よねざわし}のキャラクターはだれ？",
+        reply:"あたり〜！ {出|で}てきてあげたよ！\n{昭和縁結|しょうわえんむす}び{通|どお}りに、まほろば{通|どお}り……{名前|なまえ}もすてきだね。"},
+      {type:"talk",lines:[
+        ["kanetan","わたしの{地元|じもと}、{米沢市|よねざわし}は{上杉家|うえすぎけ}ゆかりの{町|まち}なんだよ。","かねたん:{山形県|やまがたけん}{米沢市|よねざわし} / {上杉家|うえすぎけ}と{米沢|よねざわ}のれきし"],
+        ["guide","れきしのお{話|はなし}を{聞|き}いてたら、おなかすいてきた〜。\nよーし、ここでいたずらクイズだっ！"]]}
+    ]},
+  { id:"taiyo", name:"{太陽館|たいようかん}エリア", sub:"{糠野目|ぬかのめ}{中心街|ちゅうしんがい}", guide:"taka",
+    pass:"たいようかん", passPlace:"{太陽館|たいようかん}の{入口|いりぐち}(かり)",
+    bg:"linear-gradient(#fff8dc 0%,#fff1e0 58%,#f7ead0 58%,#f0dfbd 100%)",
+    spots:["{太陽館|たいようかん}","{駅前通|えきまえどお}り{商店街|しょうてんがい}","{高畠|たかはた}ワイナリー","よねおりかんこうセンター"], cast:["mikkoro","usahi"],
+    question:"りんごと{同|おな}じく{秋|あき}に{実|みの}る、シャリシャリした{丸|まる}いくだものはなあに？", answer:"なし", key:0,
+    steps:[
+      {type:"talk",lines:[["guide","{太陽館|たいようかん}エリアへようこそ。\n……あれぇ、どこかで{羽|はね}の{音|おと}がするねぇ。"]]},
+      {type:"call",who:"mikkoro",
+        voice:"(ぶーん……と{羽|はね}の{音|おと}がする)\n「わたしの{名前|なまえ}、わかるはにぃ？」",
+        clue:"{原宿|はらじゅく}はちみつのスイーツが{好|す}きな、ミツバチの{女|おんな}の{子|こ}はだれ？",
+        reply:"よくここにいるってわかったはにぃ〜！\nこんないいところあったんだはにぃ。{駅前|えきまえ}の{商店街|しょうてんがい}に、ワイナリーまであるはにぃ。"},
+      {type:"talk",lines:[
+        ["mikkoro","わたしは{原宿|はらじゅく}{生|う}まれ。コロンバンの{屋上|おくじょう}で、{原宿|はらじゅく}はちみつを{集|あつ}めているはにぃ。","{原宿|はらじゅく}みっころ:コロンバンのキャラ / {原宿|はらじゅく}はちみつ"],
+        ["guide","すてきだねぇ。……あれ、あそこのものかげから、ピンクの{長|なが}い{耳|みみ}がのぞいてるよ。"]]},
+      {type:"call",who:"usahi",
+        voice:"(ものかげから、じーっとこちらを{見|み}ている……)\n「…………({名前|なまえ}を{呼|よ}んでくれたら、{出|で}ていく)」",
+        clue:"いつも{同|おな}じ{顔|かお}の、ピンクのウサギ。{山形県|やまがたけん}{朝日町|あさひまち}のキャラクターはだれ？",
+        reply:"……(こくり)。\nこんないいところ、あったんだ。"},
+      {type:"talk",lines:[
+        ["usahi","……{朝日町|あさひまち}も、りんごとワインの{町|まち}。","{桃色|ももいろ}ウサヒ:{山形県|やまがたけん}{朝日町|あさひまち} / りんご・ワイン"],
+        ["guide","はちみつに、りんごに、ワイン……。\nくだもののお{話|はなし}をしていたら、ひとつ{思|おも}い{出|だ}したよ。"],
+        ["mikkoro","なになに？ クイズはにぃ？"]]}
+    ]},
+  { id:"michi", name:"{道|みち}の{駅|えき}エリア", sub:"{高畠|たかはた}・{二井宿|にいじゅく}", guide:"hata",
+    pass:"いにしえ", passPlace:"{道|みち}の{駅|えき}たかはたのかんばん(かり)",
+    bg:`url("${IMG}uriwari.png") center bottom/cover no-repeat, #e9f7ff`,
+    spots:["{道|みち}の{駅|えき}たかはた","まほろば{古|いにしえ}の{里|さと}{歴史公園|れきしこうえん}","{瓜割石庭公園|うりわりせきていこうえん}","{蛭沢湖|ひるさわこ}"], cast:["musubi","ukedon"],
+    question:"おむすびにくるっとまく、{黒|くろ}くてパリッとしたものはなあに？", answer:"のり", key:0,
+    steps:[
+      {type:"talk",lines:[["guide","{道|みち}の{駅|えき}エリアにとうちゃーく！\nん？ お{米|こめ}のいいにおいがする……！"]]},
+      {type:"call",who:"musubi",
+        voice:"(どこからか、りりしい{声|こえ}がする)\n「わが{名|な}を{当|あ}ててみよ！」",
+        clue:"おむすびの{顔|かお}にかぶとをかぶった、{宮城県|みやぎけん}のキャラクターはだれ？",
+        reply:"よくぞ{見|み}つけた！\nこんないいところあったんだ〜！ {見|み}どころがぎゅっとつまってるね。"},
+      {type:"talk",lines:[
+        ["musubi","ぼくは{宮城|みやぎ}のかんこうPRキャラ。おむすびの{顔|かお}で、{宮城|みやぎ}のお{米|こめ}をPRしているよ。","むすび{丸|まる}:{宮城県|みやぎけん} / お{米|こめ}・{伊達|だて}の{文化|ぶんか}"],
+        ["guide","あれ？ むこうで、とんがった{頭|あたま}がひょこっと{見|み}えた！"]]},
+      {type:"call",who:"ukedon",
+        voice:"(とんがった{頭|あたま}が、ひょこっ……)\n「ぼくの{名前|なまえ}を{当|あ}てたら、{出|で}ていくよ〜」",
+        clue:"さけのぼうしにイクラ、お{米|こめ}のどんぶりがモチーフ。{福島県|ふくしまけん}{浪江町|なみえまち}のキャラクターはだれ？",
+        reply:"{見|み}つかっちゃった〜！\nこんないいところあったんだ〜！"},
+      {type:"talk",lines:[
+        ["ukedon","ぼくの{地元|じもと}、{浪江町|なみえまち}の{請戸|うけど}は、{海|うみ}の{幸|さち}がじまんなんだ。","うけどん:{福島県|ふくしまけん}{浪江町|なみえまち} / {請戸|うけど}の{海|うみ}の{幸|さち}"],
+        ["guide","さけにイクラにお{米|こめ}……ふっふっふ、むすび{丸|まる}にぴったりのクイズを{思|おも}いついちゃった！"]]}
+    ]},
+  { id:"monju", name:"{文殊|もんじゅ}エリア", sub:"{亀岡|かめおか}・{和田|わだ}", guide:"taka",
+    pass:"もんじゅ", passPlace:"{亀岡文殊|かめおかもんじゅ}の{参道|さんどう}のかんばん(かり)",
+    bg:"linear-gradient(#eef9ff 0%,#f8fdff 58%,#eef7d6 58%,#e0f0c0 100%)",
+    spots:["{亀岡文殊|かめおかもんじゅ}","{田|た}んぼの{景色|けしき}","ゆうきの{里|さと}さんさん"], cast:["arman","pocchon"],
+    question:"{水|みず}をはって、お{米|こめ}を{育|そだ}てる{場所|ばしょ}はなあに？", answer:"たんぼ", key:0,
+    steps:[
+      {type:"talk",lines:[["guide","{文殊|もんじゅ}エリアだよ。のんびりした{景色|けしき}だねぇ。\n……あれ、{田|た}んぼ{道|みち}のむこうから、{元気|げんき}な{声|こえ}がするよ。"]]},
+      {type:"call",who:"arman",
+        voice:"({遠|とお}くから{元気|げんき}な{声|こえ})\n「おーい！ おれの{名前|なまえ}、わかるかー？」",
+        clue:"{秋田犬|あきたいぬ}がモデルの、{秋田県|あきたけん}のヒーローキャラクターはだれ？",
+        reply:"ジャーン！ {正解|せいかい}だ！\nこんないいところあったんだ〜！ {景色|けしき}が{広|ひろ}くて{気持|きも}ちいいな！"},
+      {type:"talk",lines:[
+        ["arman","おれは、{秋田犬|あきたいぬ}がモデルのヒーローなんだ！","あーまん:{秋田県|あきたけん} / {秋田犬|あきたいぬ}"],
+        ["guide","……ぽちょん。いま、{水|みず}の{音|おと}がしたねぇ。"]]},
+      {type:"call",who:"pocchon",
+        voice:"({水|みず}べの{方|ほう}から、ぽちょん……ぽちょん……)\n「ぼくの{名前|なまえ}を{当|あ}てたら、{出|で}てきてあげる〜」",
+        clue:"{鏡清水|かがみしみず}から{生|う}まれた{水|みず}のようせい。{宮城県|みやぎけん}{七ヶ宿町|しちかしゅくまち}のキャラクターはだれ？",
+        reply:"ぽちょん！ {出|で}てきたよ〜。"},
+      {type:"talk",lines:[
+        ["pocchon","ぼくは{七ヶ宿町|しちかしゅくまち}の{鏡清水|かがみしみず}から{生|う}まれた{水|みず}のようせい。きれいな{水|みず}は、{田|た}んぼにも{大切|たいせつ}だよね。","{源流|げんりゅう}ポッチョン:{宮城県|みやぎけん}{七ヶ宿町|しちかしゅくまち} / {鏡清水|かがみしみず}"],
+        ["guide","{水|みず}と{土|つち}があってこそ、お{米|こめ}が{育|そだ}つんだねぇ。\nじゃあ、ゆっくり{考|かんが}えてみてね。"]]}
+    ]},
+  { id:"hirosuke", name:"{広介|ひろすけ}エリア", sub:"{屋代|やしろ}・{時沢|ときさわ}", guide:"hata",
+    pass:"ないたあかおに", passPlace:"{浜田広介記念館|はまだひろすけきねんかん}の{中|なか}(かり)",
+    bg:"linear-gradient(#e6f4ff 0%,#f2faff 58%,#def2f7 58%,#e6f4d6 100%)",
+    spots:["{浜田広介記念館|はまだひろすけきねんかん}","{時沢|ときさわ}のブドウ{畑|ばたけ}","{屋代川|やしろがわ}"], cast:["tacchi","cherin"],
+    question:"はたっきに「わっ！」とおどかされて、タッチーくんはどうなった？(ひらがな4{文字|もじ})", answer:"びっくり", key:0,
+    steps:[
+      {type:"talk",lines:[["guide","{広介|ひろすけ}エリアにようこそ！\nあっ、{川|かわ}ぞいで{手|て}をふってる{子|こ}がいるよ！"]]},
+      {type:"call",who:"tacchi",
+        voice:"({川|かわ}ぞいから、のんびりした{声|こえ}がする)\n「ぼくの{名前|なまえ}、わかるかなぁ？」",
+        clue:"「みんなの{笑顔|えがお}」が{好|す}きで、しゅみはおさんぽ。{川|かわ}にすむキャラクターはだれ？",
+        reply:"よくここにいるってわかったね〜！\nこんないいところあったんだ〜！ {川|かわ}ぞいのおさんぽ、{気持|きも}ちいいね。"},
+      {type:"talk",lines:[
+        ["tacchi","ぼくは{横浜市|よこはまし}{栄区|さかえく}の、いたち{川|がわ}のマスコットなんだ。","タッチーくん:{横浜市|よこはまし}{栄区|さかえく} / いたち{川|がわ}"],
+        ["guide","ねえねえ、あそこの{葉|は}っぱのかげ、{赤|あか}い{実|み}がふたつゆれてない？"]]},
+      {type:"call",who:"cherin",
+        voice:"({葉|は}っぱのかげから、くすくす{笑|わら}う{声|こえ})\n「わたしの{名前|なまえ}を{当|あ}てたら、{出|で}てきてあげる〜」",
+        clue:"{頭|あたま}に{佐藤錦|さとうにしき}と{紅秀峰|べにしゅうほう}。{山形県|やまがたけん}{寒河江市|さがえし}のさくらんぼのようせいはだれ？",
+        reply:"{正解|せいかい}〜！ {見|み}つかっちゃった♪"},
+      {type:"talk",lines:[
+        ["cherin","わたしは{寒河江市|さがえし}のさくらんぼのようせい。{頭|あたま}のさくらんぼは、{右|みぎ}が{佐藤錦|さとうにしき}、{左|ひだり}が{紅秀峰|べにしゅうほう}よ。","チェリン:{山形県|やまがたけん}{寒河江市|さがえし} / さくらんぼ"],
+        ["guide","(そ〜っとタッチーくんの{後|うし}ろから)……わっ！！"],
+        ["tacchi","うわぁっ！ はたっき〜、ぼくおっちょこちょいなんだから〜！"],
+        ["cherin","ふふっ。じゃあ{問題|もんだい}ね。いまタッチーくんは、どうなったでしょう？"]]}
+    ]}
+];
+
+/* ===== 状態 ===== */
+const KEY = "takahata-game-prototype-v4";
+const screens = ["topScreen","areaScreen","sceneScreen","quizScreen","successScreen","dexScreen","boardScreen","completeScreen"];
+const charIds = Object.keys(chars);
+const dexIds = ["hataT", ...charIds];
+let state = { met:[], solved:[], unlocked:[], tutorialDone:false };
+let cur=null, stepIndex=0, lineIndex=0, appeared=[], dexReturn="topScreen";
+let typing=null, fullText="", mode="talk", castKey="";
+const missing = new Set();
+
+function normalize(t){
+  return plain(t).normalize("NFKC").trim().toLowerCase().replace(/[\s・･]/g,"")
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60));
+}
+const isArea = id => areas.some(a=>a.id===id);
+const metCount = () => state.met.filter(id=>chars[id]).length;
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(KEY));
+    if(s){
+      state.met=(s.met||[]).filter(id=>getChar(id));
+      state.solved=(s.solved||[]).filter(isArea);
+      state.unlocked=(s.unlocked||[]).filter(isArea);
+      state.tutorialDone=Boolean(s.tutorialDone);
+    }
+  }catch(e){ $("storageWarning").textContent="保存データを読み込めませんでした。"; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ $("storageWarning").textContent="進捗を保存できません。ページを閉じると消えます。"; }
+}
+function add(list,v){ if(!list.includes(v)) list.push(v); }
+function show(id){ screens.forEach(s=>$(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
+
+/* 画面に書いた {漢字|よみ} をルビにする */
+document.querySelectorAll("[data-rb]").forEach(el=>{ el.innerHTML=rb(el.textContent); });
+
+/* ===== 画像 ===== */
+function showMissing(){
+  $("imgWarning").textContent = missing.size
+    ? "⚠ 次の画像が見つかりません(ファイル名・場所を確認してください)\n" + [...missing].join("\n") : "";
+}
+function fillFace(el, c){
+  el.replaceChildren();
+  const emoji = () => { const s=document.createElement("span"); s.className="emoji"; s.textContent=c.face; return s; };
+  if(c.img && !missing.has(c.img)){
+    const img=document.createElement("img"); img.className="pic"; img.src=c.img; img.alt="";
+    img.onerror = () => { missing.add(c.img); showMissing(); img.replaceWith(emoji()); };
+    el.append(img);
+  } else el.append(emoji());
+}
+[...Object.values(guides), ...Object.values(chars), IMG+"sakura.png", IMG+"zyutaku.png", IMG+"uriwari.png"].forEach(c=>{
+  const src = typeof c==="string" ? c : c.img;
+  if(!src) return;
+  const test=new Image();
+  test.onerror=()=>{ missing.add(src); showMissing(); };
+  test.src=src;
+});
+
+for(let i=0;i<14;i++){
+  const p=document.createElement("div"); p.className="petal";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=(7+Math.random()*7)+"s";
+  p.style.animationDelay=(-Math.random()*14)+"s";
+  document.body.append(p);
+}
+
+/* ===== トップ ===== */
+const finalAnswer = () => areas.map(a=>[...a.answer][a.key]).join("");
+function renderTop(){
+  if(TEST_MODE){
+    $("testPanel").classList.remove("hidden");
+    $("testList").replaceChildren(...areas.map(a=>{
+      const li=document.createElement("li");
+      li.innerHTML=rb(`${a.name}:「${a.pass}」(${a.passPlace})`);
+      return li;
+    }));
+    $("testFinal").textContent=`チュートリアル:「はじめまして」 / 最後の答え:「${finalAnswer()}」`;
+  }
+  setR("tutorialText", state.tutorialDone
+    ? "{遊|あそ}び{方|かた}をわすれたら、もう{一度|いちど}チュートリアルを{見|み}られるよ。"
+    : "まずはたかっき・はたっきといっしょに、{遊|あそ}び{方|かた}をおぼえよう！ おうちでも{遊|あそ}べるよ。");
+  setR("tutorialBtn", state.tutorialDone ? "🎓 チュートリアルをもう{一度|いちど}" : "🎓 チュートリアルを{始|はじ}める");
+  fillFace($("takaFace"), guides.taka); fillFace($("hataFace"), guides.hata);
+  $("chipArea").textContent=`📍 ${state.unlocked.length}/${areas.length}`;
+  $("chipBoard").textContent=`🧩 ${state.solved.length}/${areas.length}`;
+  $("chipDex").textContent=`📖 ${metCount()}/${charIds.length}`;
+  const list=$("stageList"); list.replaceChildren();
+  areas.forEach((a,i)=>{
+    const g=guides[a.guide], done=state.solved.includes(a.id), open=state.unlocked.includes(a.id);
+    const met=a.cast.filter(id=>state.met.includes(id)).length;
+    const b=document.createElement("button"); b.className="stage "+g.cls+(open?"":" locked");
+    const line = open ? `${a.sub} ・ なかま ${met}/${a.cast.length}`
+      : `🔒 {合言葉|あいことば}:${a.passPlace}` + (TEST_MODE ? ` [テスト:${a.pass}]` : "");
+    b.innerHTML=`<span class="no">${i+1}</span><span class="info"><strong>${rb(a.name)}</strong><span class="tag">${rb(g.name+"があんない")}</span><br><span style="font-size:12px;">${rb(line)}</span></span><span class="stars">${open?(done?"⭐⭐⭐":"☆☆☆"):"🔒"}</span>`;
+    b.addEventListener("click",()=>openArea(a.id));
+    list.append(b);
+  });
+}
+function goTop(){ stopTyping(); renderTop(); show("topScreen"); }
+
+function openArea(id){
+  cur=areas.find(a=>a.id===id);
+  const open=state.unlocked.includes(cur.id);
+  setR("areaTitle", `${cur.name}(${cur.sub})`);
+  setR("areaGuide", `このエリアは${guides[cur.guide].name}があんないするよ。`);
+  $("areaSpots").replaceChildren(...cur.spots.map(s=>{const li=document.createElement("li"); li.innerHTML=rb(s); return li;}));
+  setR("areaInfo", `このエリアには、なかまが${cur.cast.length}ぴきかくれているよ。{名前|なまえ}を{当|あ}てて{見|み}つけよう！`);
+  $("lockBox").classList.toggle("hidden",open);
+  $("startBtn").classList.toggle("hidden",!open);
+  setR("lockHint", `{合言葉|あいことば}は「${cur.passPlace}」にあるよ。{見|み}つけて{入力|にゅうりょく}しよう！`
+    + (TEST_MODE ? `(🧪 テスト{用|よう}:{合言葉|あいことば}は「${cur.pass}」)` : ""));
+  $("passInput").value=""; $("passMessage").textContent="";
+  show("areaScreen");
+}
+$("passForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(normalize($("passInput").value)!==normalize(cur.pass)){
+    setR("passMessage", `{合言葉|あいことば}がちがうみたい。「${cur.passPlace}」の{近|ちか}くをさがしてみよう。`); return;
+  }
+  add(state.unlocked,cur.id); save();
+  $("passInput").blur();
+  startScene(true);
+});
+
+/* ===== 文字送り(ルビは1まとまりで表示) ===== */
+function stopTyping(){ if(typing){ clearInterval(typing); typing=null; } }
+function typeText(t){
+  stopTyping(); fullText=t; const el=$("text"); el.innerHTML="";
+  const toks=t.match(TOK)||[]; let i=0;
+  $("nextMark").classList.add("hidden");
+  typing=setInterval(()=>{
+    el.innerHTML=rb(toks.slice(0,++i).join(""));
+    if(i>=toks.length){ stopTyping(); $("nextMark").classList.remove("hidden"); }
+  },35);
+}
+function finishTyping(){
+  if(typing){ stopTyping(); $("text").innerHTML=rb(fullText); $("nextMark").classList.remove("hidden"); return true; }
+  return false;
+}
+
+/* ===== 会話シーン ===== */
+function currentStep(){ return cur.steps[stepIndex]; }
+function startScene(arrive){
+  stepIndex=0; lineIndex=0; appeared=[]; castKey="";
+  $("scene").style.background=cur.bg;
+  $("scene").classList.toggle("photo", cur.bg.includes("url("));
+  setR("sceneTitle", `${cur.name}:${guides[cur.guide].name}といっしょ`);
+  $("dialogue").className="dialogue "+guides[cur.guide].cls;
+  show("sceneScreen"); runStep();
+  if(arrive){ playEffect("到着!"); setLocal(`📍 ${cur.name}に{到着|とうちゃく}！ {次|つぎ}からは{合言葉|あいことば}なしで{遊|あそ}べるよ。`); }
+}
+
+const POS = {1:[50], 2:[30,70], 3:[24,50,76], 4:[18,40,62,84]};
+function renderCast(activeRole, revealId){
+  const step=currentStep();
+  const calling = step && step.type==="call" && !appeared.includes(step.who) ? step.who : null;
+  const list=["guide"];
+  cur.cast.forEach(id=>{ if(appeared.includes(id)||id===calling) list.push(id); });
+  const cast=$("cast"), key=list.join(",");
+  if(key!==castKey){
+    castKey=key; cast.replaceChildren();
+    list.forEach((role,i)=>{
+      const c = role==="guide" ? guides[cur.guide] : getChar(role);
+      const d=document.createElement("div"); d.className="actor"; d.dataset.role=role;
+      d.style.left=(POS[list.length]||POS[4])[i]+"%";
+      const fig=document.createElement("div"); fig.className="figure"; fillFace(fig,c);
+      d.append(fig);
+      if(role===calling) d.classList.add("enter");
+      cast.append(d);
+    });
+  }
+  cast.querySelectorAll(".actor").forEach(d=>{
+    const role=d.dataset.role, fig=d.firstChild;
+    d.classList.toggle("active", role===activeRole || role===calling);
+    fig.classList.toggle("sil", role===calling || role===revealId);
+    if(role===activeRole){ fig.classList.remove("hop"); void fig.offsetWidth; fig.classList.add("hop"); }
+  });
+  if(revealId){
+    const fig=cast.querySelector(`[data-role="${revealId}"] .figure`);
+    setTimeout(()=>{ if(fig) fig.classList.remove("sil"); },400);
+  }
+}
+
+function setSpeaker(role){
+  const sp=$("speaker");
+  if(role==="mystery"){ sp.textContent="？？？"; sp.className="speaker mystery"; return; }
+  const c = role==="guide" ? guides[cur.guide] : getChar(role);
+  sp.innerHTML=rb(c.name);
+  sp.className="speaker"+(c.cls ? " "+c.cls : "");
+}
+function showTalkView(){ $("talkView").classList.remove("hidden"); $("callView").classList.add("hidden"); }
+function setLocal(t){ setR("local", t); $("local").classList.toggle("show",Boolean(t)); }
+
+function runStep(){
+  const step=currentStep();
+  $("sign").classList.add("hidden");
+  if(!step){ stopTyping(); openQuiz(); return; }
+  showTalkView(); setLocal("");
+  setR("nextMark","▼");
+  if(step.type==="sign"){
+    mode="voice"; $("skipBtn").classList.add("hidden");
+    $("sign").innerHTML=`<small>${rb(step.signSmall)}</small>${rb(step.signText)}`;
+    $("sign").classList.remove("hidden");
+    setSpeaker("guide"); typeText(step.voice); renderCast("guide");
+    setR("nextMark","▼ タップして{合言葉|あいことば}を{入力|にゅうりょく}");
+  } else if(step.type==="call"){
+    if(appeared.includes(step.who)){ showReply(step,false); return; }
+    mode="voice"; $("skipBtn").classList.add("hidden");
+    setSpeaker("mystery"); typeText(step.voice);
+    setR("nextMark","▼ タップして{名前|なまえ}を{答|こた}える");
+    renderCast(null);
+  } else {
+    mode="talk"; $("skipBtn").classList.remove("hidden");
+    renderLine();
+  }
+}
+function renderLine(){
+  const [role,text,local]=currentStep().lines[lineIndex];
+  setSpeaker(role); typeText(text); renderCast(role);
+  setLocal(local ? "📍 {地元|じもと}しょうかい "+local : "");
+  const isLast = stepIndex===cur.steps.length-1 && lineIndex===currentStep().lines.length-1;
+  setR("nextMark", isLast ? (cur.id==="tutorial" ? "▶ れんしゅう{問題|もんだい}へ" : "▶ クイズへ") : "▼");
+}
+function openCallView(){
+  mode="call";
+  const step=currentStep(), isSign=step.type==="sign";
+  $("talkView").classList.add("hidden"); $("callView").classList.remove("hidden");
+  setR("callLabel", isSign ? step.label : "🔮 よびだしクイズ");
+  setR("callClue", step.clue);
+  $("callInput").placeholder = isSign ? "合言葉を入力" : "キャラの名前を入力";
+  $("sceneDexBtn").classList.toggle("hidden", isSign);
+  $("callInput").value=""; $("callMessage").textContent="";
+}
+function playEffect(word){
+  const mc=$("magicCircle"), bn=$("banner");
+  bn.innerHTML = word==="到着!" ? "<ruby>到着<rt>とうちゃく</rt></ruby>!" : esc(word);
+  [mc,bn].forEach(el=>{ el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); });
+}
+function showReply(step,isReveal){
+  mode="reply"; showTalkView(); $("skipBtn").classList.add("hidden");
+  setSpeaker(step.who);
+  renderCast(step.who, isReveal ? step.who : null);
+  setR("nextMark","▼");
+  if(isReveal){ $("text").innerHTML=""; playEffect("GET!"); setTimeout(()=>typeText(step.reply),900); }
+  else typeText(step.reply);
+}
+
+function advance(){
+  if(finishTyping()) return;
+  if(mode==="voice"){ openCallView(); return; }
+  if(mode==="call") return;
+  if(mode==="reply"){ stepIndex++; lineIndex=0; runStep(); return; }
+  const step=currentStep();
+  if(lineIndex<step.lines.length-1){ lineIndex++; renderLine(); return; }
+  stepIndex++; lineIndex=0; runStep();
+}
+$("dialogue").addEventListener("click",()=>{ if(mode!=="call") advance(); });
+document.addEventListener("keydown",e=>{
+  if($("sceneScreen").classList.contains("hidden") || mode==="call") return;
+  if(e.key==="Enter"||e.key===" "){ e.preventDefault(); advance(); }
+});
+
+$("callForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const step=currentStep();
+  const input=normalize($("callInput").value);
+
+  if(step.type==="sign"){
+    if(input!==normalize(step.pass)){ setR("callMessage", step.wrong); return; }
+    $("callInput").blur();
+    mode="reply"; showTalkView(); $("sign").classList.add("hidden");
+    setSpeaker("guide"); renderCast("guide");
+    $("text").innerHTML=""; playEffect("到着!");
+    setTimeout(()=>typeText(step.reply),900);
+    return;
+  }
+
+  const c=getChar(step.who);
+  if(![c.name,...c.alias].some(n=>normalize(n)===input)){
+    setR("callMessage","……なにも{起|お}こらない。まほうのずかんをもう{一度|いちど}{見|み}てみよう。"); return;
+  }
+  const isNew = !state.met.includes(step.who);
+  add(appeared,step.who); add(state.met,step.who); save();
+  $("callInput").blur();
+  showReply(step,true);
+  if(isNew) setLocal(`✨ ${c.name}がまほうのずかんに{記録|きろく}されたよ！`);
+});
+$("skipBtn").addEventListener("click",e=>{
+  e.stopPropagation();
+  if(mode!=="talk") return;
+  do{ stepIndex++; } while(currentStep() && currentStep().type==="talk");
+  lineIndex=0; runStep();
+});
+$("exitBtn").addEventListener("click",e=>{ e.stopPropagation(); goTop(); });
+
+function openQuiz(){
+  const isTut = cur.id==="tutorial";
+  setR("quizTitle", isTut ? "れんしゅう{問題|もんだい}" : `${cur.name}のクイズ`);
+  setR("quizNote", isTut
+    ? "🎓 れんしゅう:{本番|ほんばん}では、{答|こた}えがクロスワードのキーワードになるよ"
+    : "🧩 {答|こた}えがクロスワードのキーワードになるよ");
+  setR("question", cur.question);
+  $("quizInput").value=""; $("quizMessage").textContent="";
+  show("quizScreen");
+}
+
+/* ===== まほうのずかん ===== */
+function openDex(returnTo){
+  dexReturn=returnTo;
+  const dex=$("dex"); dex.replaceChildren();
+  dexIds.forEach(cid=>{
+    const met=state.met.includes(cid), c=getChar(cid), isGuide=!chars[cid];
+    const card=document.createElement("article"); card.className="dex-card"+(met?" met":"")+(isGuide?" guide":"");
+    const p=document.createElement("div"); p.className="portrait stage-bg"+(met?"":" sil"); fillFace(p,c);
+    const n=document.createElement("div"); n.className="dex-name"; n.innerHTML=rb(c.name);
+    const b=document.createElement("span"); b.className="badge";
+    b.innerHTML = rb((isGuide ? "あんない{役|やく} / " : "") + (met ? "✨ {出会|であ}った！" : "まだ{出会|であ}っていない"));
+    card.append(p,n,b);
+    [`{地元|じもと}:${c.home}`,`{好|す}きなもの:${c.like}`,`{特|とく}ちょう:${c.motif}`].forEach(t=>{ const r=document.createElement("p"); r.innerHTML=rb(t); card.append(r); });
+    dex.append(card);
+  });
+  setR("dexCount", `{出会|であ}ったキャラ ${metCount()} / ${charIds.length}`);
+  show("dexScreen");
+}
+
+/* ===== クロスワード ===== */
+function openBoard(){
+  const board=$("board"); board.replaceChildren();
+  areas.forEach(a=>{
+    const row=document.createElement("div"); row.className="word-row";
+    const label=document.createElement("div"); label.className="word-label"; label.innerHTML=rb(a.name.replace("エリア",""));
+    const cells=document.createElement("div"); cells.className="cells";
+    [...a.answer].forEach((ch,i)=>{
+      const cell=document.createElement("div"); cell.className="cell"+(i===a.key?" key":"");
+      cell.textContent = state.solved.includes(a.id) ? ch : ""; cells.append(cell);
+    });
+    row.append(label,cells); board.append(row);
+  });
+  $("finalInput").value=""; $("finalMessage").textContent="";
+  show("boardScreen");
+}
+
+/* ===== その他 ===== */
+document.querySelectorAll(".back-top").forEach(b=>b.addEventListener("click",goTop));
+$("tutorialBtn").addEventListener("click",()=>{ cur=tutorial; startScene(false); });
+$("openDexBtn").addEventListener("click",()=>openDex("topScreen"));
+$("sceneDexBtn").addEventListener("click",()=>openDex("sceneScreen"));
+$("sceneDexTop").addEventListener("click",e=>{ e.stopPropagation(); openDex("sceneScreen"); });
+$("dexBackBtn").addEventListener("click",()=> dexReturn==="sceneScreen" ? show("sceneScreen") : goTop());
+$("openBoardBtn").addEventListener("click",openBoard);
+$("successBoardBtn").addEventListener("click",openBoard);
+$("startBtn").addEventListener("click",()=>startScene(false));
+
+$("quizForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(normalize($("quizInput").value)!==cur.answer){ setR("quizMessage","おしい！ お{話|はなし}をヒントに、もう{一度|いちど}{考|かんが}えてみよう。"); return; }
+  if(cur.id==="tutorial"){
+    state.tutorialDone=true; save();
+    $("clearTitle").textContent="TUTORIAL CLEAR!";
+    setR("successText","れんしゅうはばっちり！ {本番|ほんばん}では{答|こた}えがクロスワードに{入|はい}るよ。さあ、{町|まち}に{出|で}て{合言葉|あいことば}をさがそう！");
+    $("successBoardBtn").classList.add("hidden");
+  } else {
+    add(state.solved,cur.id); save();
+    $("clearTitle").textContent="STAGE CLEAR!";
+    setR("successText", `キーワード「${cur.answer}」がクロスワードに{入|はい}ったよ！`);
+    $("successBoardBtn").classList.remove("hidden");
+  }
+  show("successScreen");
+});
+$("finalForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(state.solved.length<areas.length){ setR("finalMessage","まずは5つのステージをクリアしよう！"); return; }
+  if(normalize($("finalInput").value)!==finalAnswer()){ setR("finalMessage","{黄色|きいろ}いマスを{上|うえ}から{読|よ}んでみてね。"); return; }
+  $("finalAnswerShow").textContent=finalAnswer();
+  $("applyMessage").textContent=""; show("completeScreen");
+});
+$("applyBtn").addEventListener("click",()=>{
+  if(FORM_URL){ window.open(FORM_URL,"_blank","noopener"); }
+  else $("applyMessage").textContent="体験版のため、応募フォームはまだ設定されていません。";
+});
+$("resetBtn").addEventListener("click",()=>{
+  if(!confirm("すべての進捗(開いたエリア・チュートリアルを含む)を消しますか？")) return;
+  state={met:[],solved:[],unlocked:[],tutorialDone:false}; save(); goTop();
+});
+
+load(); renderTop();
+</script>
+</body>
+</html>
